@@ -1,10 +1,11 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
 const KEY='mi-config';
 const defaultConfig={url:'',publishableKey:'',edgeFunctionUrl:''};
 const state={config:{...defaultConfig,...JSON.parse(localStorage.getItem(KEY)||'{}')},session:null,profile:{name:''},items:[],view:'inicio',message:null};
 const tools=[['planejamento','🗓️','Planejamento','Organize objetivos, aulas e avaliações.'],['atividade','✏️','Atividades','Crie exercícios graduados e contextualizados.'],['avaliacao','✅','Avaliações','Monte provas, gabaritos e critérios.'],['relatorio','📊','Relatórios','Registre avanços e próximos passos.'],['adaptacao','🧩','Adaptações','Prepare materiais acessíveis e diferenciados.'],['bncc','🎯','BNCC e habilidades','Relacione conteúdos a habilidades.'],['diagnostico','🔎','Diagnóstico','Identifique aprendizagens e intervenções.'],['biblioteca','📚','Biblioteca','Salve e reutilize seus materiais.']];
-const supabase=()=>state.config.url&&state.config.publishableKey?createClient(state.config.url,state.config.publishableKey):null;
+let createClient;
+const supabase=()=>state.config.url&&state.config.publishableKey&&createClient?createClient(state.config.url,state.config.publishableKey):null;
+async function ensureSupabase(){if(!createClient){const module=await import('https://esm.sh/@supabase/supabase-js@2');createClient=module.createClient}return supabase()}
+if(state.config.url&&state.config.publishableKey)setTimeout(()=>ensureSupabase().catch(()=>{}),0)
 const esc=s=>String(s||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const app=document.querySelector('#app');
 function setMessage(text,type='notice'){state.message={text,type};render();}
